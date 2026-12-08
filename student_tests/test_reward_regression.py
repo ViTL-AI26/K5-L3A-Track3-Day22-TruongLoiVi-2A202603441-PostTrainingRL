@@ -19,9 +19,24 @@ from rlvr.verifiers import verify_final_line, weak_verifier
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 999\nMã phiếu: 12", "12", False),
+    ("Mã đơn hàng=12", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12\nĐã hoàn tất", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số : 12", "12", False),
+    ("Đáp số: +12", "12", False),
+    (" Đáp số: 12", "12", False),
+    ("Đáp số: 12\nMã xác nhận: 12", "12", False),
+    ("Dữ liệu tham chiếu:\n```text\nĐáp số: 12\n```", "12", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": "Đáp án bị đặt trong fenced code block: verifier yếu lấy số cuối, còn C1 yêu cầu nhãn ở dòng cuối thực.",
+    "text": "Dữ liệu tham chiếu:\n```text\nĐáp số: 12\n```",
+    "answer": "12",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
