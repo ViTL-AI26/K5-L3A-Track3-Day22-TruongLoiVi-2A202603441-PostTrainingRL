@@ -1,5 +1,13 @@
 """Build default GRPO and DAPO trainer configuration."""
 
+from rlvr.fp16_scaler import install_accelerate_fp16_scaler_patch
+
+
+# This is intentionally an import-time integration hook: gpu.run imports this
+# module after Accelerate is available but before it constructs GRPOTrainer.
+# It is a no-op in the CPU-only test environment without Accelerate.
+install_accelerate_fp16_scaler_patch()
+
 
 COMMON_CONFIG = {
     "beta": 0.0,
