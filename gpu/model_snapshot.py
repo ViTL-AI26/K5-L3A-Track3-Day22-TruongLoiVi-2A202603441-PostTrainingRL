@@ -109,6 +109,10 @@ def validate_safetensors_file(path: Path, expected_tensors: set[str], *,
 def validate_model_snapshot(snapshot_dir: str | Path, *, model: str = MODEL,
                             revision: str = REVISION, opener: Callable | None = None) -> dict:
     """Validate the exact snapshot directory produced by ``snapshot_download``."""
+    if model != MODEL or revision != REVISION:
+        raise ModelSnapshotError(
+            f"Chỉ chấp nhận snapshot {MODEL}@{REVISION}; nhận {model}@{revision}."
+        )
     directory = Path(snapshot_dir)
     if not directory.is_dir():
         raise ModelSnapshotError(f"Thiếu snapshot local: {directory}")

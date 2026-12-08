@@ -71,6 +71,32 @@ def test_incomplete_snapshot_missing_indexed_shard_is_rejected(tmp_path):
         validate_model_snapshot(snapshot, opener=_opener({"weight"}))
 
 
+def test_index_tensor_mismatch_is_rejected(tmp_path):
+    snapshot = _snapshot(tmp_path)
+    (snapshot / "model.safetensors.index.json").write_text(
+        json.dumps({"metadata": {"total_size": 1}, "weight_map": {"other": "model.safetensors"}}),
+        encoding="utf-8",
+    )
+    with pytest.raises(ModelSnapshotError, match="khớp model index"):
+        validate_model_snapshot(snapshot, opener=_opener({"weight"}))
+
+
+def test_unsafe_indexed_shard_path_is_rejected(tmp_path):
+    snapshot = _snapshot(tmp_path)
+    (snapshot / "model.safetensors.index.json").write_text(
+        json.dumps({"metadata": {"total_size": 1}, "weight_map": {"weight": "../outside.safetensors"}}),
+        encoding="utf-8",
+    )
+    with pytest.raises(ModelSnapshotError, match="không an toàn"):
+        validate_model_snapshot(snapshot, opener=_opener({"weight"}))
+
+
+def test_wrong_model_or_revision_is_rejected(tmp_path):
+    snapshot = _snapshot(tmp_path)
+    with pytest.raises(ModelSnapshotError, match="Chỉ chấp nhận"):
+        validate_model_snapshot(snapshot, model="other/model", opener=_opener({"weight"}))
+
+
 def test_valid_minimal_snapshot_uses_the_indexed_shard_only(tmp_path):
     snapshot = _snapshot(tmp_path)
     result = validate_model_snapshot(snapshot, opener=_opener({"weight"}))
